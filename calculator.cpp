@@ -4,15 +4,21 @@
 using namespace std;
 
 // تابع برای گرفتن عدد از کاربر و جلوگیری از خطای ورودی
-double getNumber(const string& prompt) {
-    double num;
+// اگر ورودی تمام شود (EOF) مقدار false برمی‌گرداند تا برنامه تمیز خارج شود
+bool getNumber(const string& prompt, double& num) {
     cout << prompt;
     while (!(cin >> num)) {
+        if (cin.eof()) {
+            return false;
+        }
         cout << "ورودی نامعتبر است! لطفاً یک عدد وارد کنید: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        if (cin.eof()) {
+            return false;
+        }
     }
-    return num;
+    return true;
 }
 
 int main() {
@@ -26,7 +32,10 @@ int main() {
 
     while (running) {
         cout << "\nیک عملگر انتخاب کنید (+, -, *, /) یا q برای خروج: ";
-        cin >> op;
+        if (!(cin >> op)) {
+            // پایان ورودی (EOF): خروج تمیز به‌جای حلقه بی‌نهایت
+            break;
+        }
 
         if (op == 'q' || op == 'Q') {
             running = false;
@@ -34,8 +43,10 @@ int main() {
         }
 
         if (op == '+' || op == '-' || op == '*' || op == '/') {
-            num1 = getNumber("عدد اول را وارد کنید: ");
-            num2 = getNumber("عدد دوم را وارد کنید: ");
+            if (!getNumber("عدد اول را وارد کنید: ", num1) ||
+                !getNumber("عدد دوم را وارد کنید: ", num2)) {
+                break;
+            }
 
             double result;
             bool valid = true;
